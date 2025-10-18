@@ -1,0 +1,26 @@
+# Node
+node_modules/
+
+# OS/Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build/Cache
+*.log
+*.tmp
+.tmp/
+.cache/
+.wrangler/
+
+# Local storage files (can be big)
+storage/
+proses/
+backup_*/
+Hunt-Maps/
+
+# Local test snippets
+_*.js
+*.txt
+
