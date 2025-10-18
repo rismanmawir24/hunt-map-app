@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gallery Backups - Hunt Map</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/logo.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icons/logo.svg">
+    <link rel="stylesheet" href="/css/global-fonts.css" />
+    <link rel="stylesheet" href="/css/styles.css?v=17" />
+    <link rel="stylesheet" href="/css/gallery.css" />
+    <link rel="stylesheet" href="/css/install-prompt.css" />
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back-link">← Back to Generator</a>
+
+    <div class="gallery-header">
+      <div class="gallery-header-logo">
+        <img src="/icons/logo animasi.gif" alt="Hunt Map Logo" />
+      </div>
+      <h2> Gallery Backup Hunt Maps</h2>
+      <p>Collection of hunt map images created in the last 7 days. Click on an image to view detailed preview.</p>
+    </div>
+
+    <div id="galleryStats" class="gallery-stats">
+       Loading statistics...
+    </div>
+
+    <div class="gallery-actions" style="display:flex; justify-content:flex-end; margin: 8px 0 16px; gap:12px;">
+      <button class="btn btn-secondary hover-lift" onclick="clearAllBackups()" title="Bersihkan semua gambar dan metadata">
+        🗑️ Bersihkan Semua
+      </button>
+    </div>
+    <!-- Layout: 4 Columns Grid (Left 75%) + Preview Panel (Right 25%) -->
+    <div class="gallery-layout">
+      <!-- Gallery Grid - 4 Columns Section -->
+      <div class="gallery-grid-section">
+        <div id="grid" class="grid">
+          <div class="grid-loading">
+            <div class="grid-loading-icon">⏳</div>
+            <div>Loading gallery...</div>
+          </div>
+        </div>
+
+        <div id="emptyGallery" class="empty-gallery is-hidden">
+          <div class="grid-empty-icon">📭</div>
+          <h3>No Backups Yet</h3>
+          <p>No hunt map images saved yet. Start creating your first map on the <a href="/" class="link-accent">home page</a>.</p>
+        </div>
+      </div>
+
+      <!-- Preview Panel - Right Side -->
+      <div class="preview-panel" id="previewPanel">
+        <div class="preview-panel-empty" id="previewEmpty">
+          <div class="preview-empty-icon">🖼️</div>
+          <h3>Select Image</h3>
+          <p>Click on an image on the left to view detailed preview</p>
+        </div>
+
+        <div class="preview-panel-content is-hidden" id="previewContent">
+          <div class="preview-image-container">
+            <img id="previewImage" src="" alt="Preview" />
+          </div>
+          <div class="preview-details">
+            <h3 id="previewTitle">Hunt Map</h3>
+            <div class="preview-meta">
+              <div class="preview-date" id="previewDate"></div>
+              <div class="preview-source" id="previewSource"></div>
+            </div>
+            <div class="preview-location" id="previewLocation"></div>
+            <div class="preview-actions">
+              <button class="btn btn-download" onclick="downloadCurrentImage()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                </svg>
+                Download
+              </button>
+              <button class="btn btn-fullscreen" onclick="openFullscreen()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                </svg>
+                Fullscreen
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Modal -->
+  <div id="fullscreenModal" class="gallery-modal is-hidden">
+    <img id="fullscreenImage" class="gallery-modal-image" src="" alt="Fullscreen" />
+    <div class="gallery-modal-info" id="fullscreenInfo"></div>
+  </div>
+
+  <script>
+    let currentItem = null;
+
+    async function loadGallery() {
+      try {
+        const r = await fetch('/api/backups');
+        const j = await r.json();
+        const grid = document.getElementById('grid');
+        const stats = document.getElementById('galleryStats');
+        const emptyGallery = document.getElementById('emptyGallery');
+
+        // Update stats
+        stats.textContent = `📊 Total: ${j.items.length} images saved in the last 7 days`;
+
+        if (j.items.length === 0) {
+          grid.style.display = 'none';
+          emptyGallery.style.display = 'block';
+          return;
+        }
+
+        grid.innerHTML = '';
+        emptyGallery.style.display = 'none';
+
+        let appendedCount = 0;
+        for (const it of j.items) {
+          const el = document.createElement('div');
+          el.className = 'cardLarge';
+
+          // Format date
+          const date = new Date(it.createdAt);
+          const timeStr = date.toLocaleDateString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          }) + ' ' + date.toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          // Extract domain from source URL
+          let sourceDomain = '';
+          if (it.sourceUrl || it.url) {
+            try {
+              const url = new URL(it.sourceUrl || it.url);
+              sourceDomain = url.hostname.replace('www.', '');
+            } catch (e) {
+              sourceDomain = 'maps';
+            }
+          }
+
+          el.innerHTML = `
+            <img src="/storage/database/${it.filename}" alt="Hunt Map" loading="lazy" />
+            <div class="timestamp">${timeStr}</div>
+            ${sourceDomain ? `<div class="source-info">📍 ${sourceDomain}</div>` : ''}
+            <div class="noteBox">
+              <h3>NOTED</h3>
+              <p>${escapeHtml(it.locationLabel || 'Catatan tidak tersedia')}</p>
+            </div>
+          `;
+
+          // Add click handler for preview
+          el.addEventListener('click', () => {
+            showPreview(it, timeStr, sourceDomain);
+          });
+
+          el.classList.add('pointer', 'gallery-item-hover');
+          grid.appendChild(el);
+          appendedCount++;
+
+          // Remove card if image fails to load (stale metadata)
+          const imgEl = el.querySelector('img');
+          if (imgEl) {
+            imgEl.addEventListener('error', () => {
+              el.remove();
+              appendedCount = Math.max(0, appendedCount - 1);
+              if (appendedCount === 0) {
+                grid.style.display = 'none';
+                emptyGallery.style.display = 'block';
+              }
+            }, { once: true });
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load gallery:', error);
+        document.getElementById('grid').innerHTML = `
+          <div class="grid-error">
+            <div class="grid-loading-icon">❌</div>
+            <div>Gagal memuat galeri: ${error.message}</div>
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function showPreview(item, timeStr, sourceDomain) {
+      currentItem = item;
+      
+      const previewEmpty = document.getElementById('previewEmpty');
+      const previewContent = document.getElementById('previewContent');
+      const previewImage = document.getElementById('previewImage');
+      const previewTitle = document.getElementById('previewTitle');
+      const previewDate = document.getElementById('previewDate');
+      const previewSource = document.getElementById('previewSource');
+      const previewLocation = document.getElementById('previewLocation');
+
+      // Hide empty state, show content
+      previewEmpty.classList.add('is-hidden');
+      previewContent.classList.remove('is-hidden');
+
+      // Update preview content
+      previewImage.src = `/storage/database/${item.filename}`;
+      previewTitle.textContent = item.locationLabel || 'Hunt Map';
+      previewDate.textContent = `📅 ${timeStr}`;
+      previewSource.textContent = sourceDomain ? `📍 ${sourceDomain}` : '';
+      previewLocation.innerHTML = `<strong>Catatan:</strong><br>${escapeHtml(item.locationLabel || 'Tidak ada catatan')}`;
+
+      // Highlight selected item
+      document.querySelectorAll('.cardLarge').forEach(card => {
+        card.classList.remove('selected');
+      });
+      event.currentTarget.classList.add('selected');
+    }
+
+    function downloadCurrentImage() {
+      if (!currentItem) return;
+      
+      const link = document.createElement('a');
+      link.href = `/storage/database/${currentItem.filename}`;
+      link.download = currentItem.filename;
+      link.click();
+    }
+
+    function openFullscreen() {
+      if (!currentItem) return;
+
+      const modal = document.getElementById('fullscreenModal');
+      const fullscreenImage = document.getElementById('fullscreenImage');
+      const fullscreenInfo = document.getElementById('fullscreenInfo');
+
+      const date = new Date(currentItem.createdAt);
+      const timeStr = date.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      fullscreenImage.src = `/storage/database/${currentItem.filename}`;
+      fullscreenInfo.innerHTML = `
+        <div class="gallery-modal-title">${escapeHtml(currentItem.locationLabel || 'Hunt Map')}</div>
+        <div class="gallery-modal-meta">${timeStr}</div>
+      `;
+
+      modal.classList.remove('is-hidden');
+
+      // Close on click
+      modal.onclick = () => {
+        modal.classList.add('is-hidden');
+      };
+
+      // Close on Escape key
+      const handleEscape = (e) => {
+        if (e.key === 'Escape') {
+          modal.classList.add('is-hidden');
+          document.removeEventListener('keydown', handleEscape);
+        }
+      };
+      document.addEventListener('keydown', handleEscape);
+    }
+
+    async function clearAllBackups() {
+      try {
+        const confirmText = 'Yakin ingin menghapus SEMUA gambar galeri dan data metanya? Tindakan ini tidak bisa dibatalkan.';
+        if (!confirm(confirmText)) return;
+
+        let j = null;
+        let r = await fetch('/api/backups/clear', { method: 'POST' });
+        try { j = await r.json(); } catch (_) {}
+        if (!r.ok) {
+          // Fallback for servers without the new endpoint yet
+          if (r.status === 404 || r.status === 405) {
+            const rf = await fetch('/cleanup/storage', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ days: 0 })
+            });
+            let jf = null; try { jf = await rf.json(); } catch (_) {}
+            if (!rf.ok) {
+              throw new Error((jf && (jf.error || jf.message)) || 'Gagal menghapus galeri');
+            }
+            // After deleting files via fallback, prune stale metadata entries server-side
+            try {
+              const rp = await fetch('/api/backups/prune', { method: 'POST' });
+              if (rp.ok) {
+                const jp = await rp.json();
+                console.log('[gallery] prune result:', jp);
+              }
+            } catch (_) {}
+            j = { message: 'Semua gambar dibersihkan (fallback). Metadata telah disinkronkan.' };
+          } else {
+            throw new Error((j && (j.error || j.message)) || 'Gagal menghapus galeri');
+          }
+        }
+
+        // Reset preview panel state
+        currentItem = null;
+        const previewEmpty = document.getElementById('previewEmpty');
+        const previewContent = document.getElementById('previewContent');
+        previewEmpty.classList.remove('is-hidden');
+        previewContent.classList.add('is-hidden');
+
+        // Reload gallery grid and stats
+        await loadGallery();
+
+        alert((j && j.message) || 'Galeri dibersihkan.');
+      } catch (e) {
+        console.error('[gallery] clearAllBackups error:', e);
+        alert(`Terjadi kesalahan saat membersihkan galeri: ${e.message || e}`);
+      }
+    }
+
+    // Load gallery on page load
+    loadGallery();
+
+    // Refresh every 30 seconds to show new uploads
+      setInterval(loadGallery, 30000);
+    </script>
+
+    <script src="/js/install-prompt.js"></script>
+</body>
+</html>

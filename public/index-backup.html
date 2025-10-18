@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <!-- Theme color is not supported universally (Firefox/Opera). Use platform-specific fallbacks below. -->
+  <!-- <meta name="theme-color" content="#3b82f6" /> -->
+  <meta name="msapplication-TileColor" content="#3b82f6" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Hunt Map Generator</title>
+  <link rel="stylesheet" href="/css/global-fonts.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=10" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <h1>🗺️ Hunt Map</h1>
+        <p>Create Hunt Maps from Google Maps</p>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Input Section -->
+      <section class="input-section">
+        <div class="input-card">
+          <label for="mapsUrl">Link Google Maps / Street View</label>
+          <input
+            type="text"
+            id="mapsUrl"
+            placeholder="https://maps.app.goo.gl/example atau https://www.google.com/maps/..."
+          />
+          <label for="note">Notes (optional)
+          </label>
+          <textarea
+            id="note"
+            placeholder="Create your notes here..."
+          ></textarea>
+          <div class="btn-group">
+            <button id="createBtn">📸 Create Screenshot</button>
+            <button id="resetBtn">🔄 Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preview Section -->
+      <section class="preview-section">
+        <div class="preview-card">
+          <div class="preview-container" id="previewWrap">
+            <img id="previewImg" src="" alt="">
+            <div class="overlay" id="overlay"></div>
+            <div class="empty-state" id="emptyState">
+              <div class="empty-content">
+                <div class="empty-icon">📸</div>
+                <h4>No screenshot yet</h4>
+                <p>Enter a Google Maps link and click "Create Screenshot"</p>
+              </div>
+            </div>
+          </div>
+          <div class="preview-controls hidden" id="previewControls">
+            <button id="downloadBtn" disabled>📥 Download JPG</button>
+          </div>
+          <div class="preview-status" id="previewStatus">Ready to create screenshot</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p>Loading screenshot...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global error handling for better debugging
+    window.addEventListener('error', function(e) {
+      console.error('Global error:', e.error);
+    });
+    
+    window.addEventListener('unhandledrejection', function(e) {
+      console.error('Unhandled promise rejection:', e.reason);
+    });
+    
+    // Add loading states for better UX
+    document.addEventListener('DOMContentLoaded', function() {
+      const previewControls = document.getElementById('previewControls');
+      if (previewControls) {
+        previewControls.classList.add('hidden');
+      }
+    });
+  </script>
+  <script src="/js/app.js?v=10"></script>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Hunt Map Generator - Create interactive hunt maps from Google Maps with directional arrows and notes. Free and easy to use.">
+  <meta name="keywords" content="hunt map, google maps, screenshot, interactive map, hunt game, treasure hunt, location marker">
+  <meta name="author" content="Hunt Map Generator">
+  <meta name="robots" content="index, follow">  <!-- PWA Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#4A90E2" />
+  <meta name="msapplication-TileColor" content="#4A90E2">
+  <meta name="msapplication-navbutton-color" content="#4A90E2">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="/icons/logo.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icons/logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/logo.svg">
+  <link rel="icon" type="image/png" sizes="16x16" href="/icons/logo.svg">  <!-- Open Graph Meta Tags -->
+  <meta property="og:title" content="Hunt Map Generator - Create Interactive Hunt Maps">
+  <meta property="og:description" content="Free application to create interactive hunt maps from Google Maps with directional arrows and notes">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://huntmap.example.com">
+  <meta property="og:image" content="/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Hunt Map Generator">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hunt Map Generator">
+  <meta name="twitter:description" content="Create interactive hunt maps from Google Maps">
+  <meta name="twitter:image" content="/images/og-image.jpg">
+
+    <title>Hunt Map Generator - Create Interactive Hunt Maps from Google Maps</title>
+    <link rel="stylesheet" href="/css/global-fonts.css" />
+    <link rel="stylesheet" href="/css/styles.css?v=17" />
+    <link rel="stylesheet" href="/css/install-prompt.css" />
+</head>
+<body>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header" role="banner">
+      <div class="header-content">
+          <img id="mainAppLogo" src="/icons/logo animasi.gif" alt="Hunt Map Generator Logo" style="width: 150px; height: 150px; object-fit: contain; cursor: pointer;" />
+        </div>
+        <h1>Hunt Map Generator</h1>
+        <p>Create interactive hunt maps from Google Maps with elegant design</p>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <script>
+      // Secret multi-tap on main logo to open gallery
+      (function () {
+        let logoClickCount = 0;
+        let lastClickTime = 0;
+        let resetTimer = null;
+
+        function resetCounterSoon() {
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { logoClickCount = 0; }, 1500);
+        }
+
+        function handleLogoClick() {
+          const now = Date.now();
+          if (now - lastClickTime <= 500) {
+            logoClickCount += 1;
+          } else {
+            logoClickCount = 1;
+          }
+          lastClickTime = now;
+          resetCounterSoon();
+
+          if (logoClickCount >= 15) {
+            logoClickCount = 0;
+            if (resetTimer) clearTimeout(resetTimer);
+            window.location.href = 'https://qr-drive.uk/galery';
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+          const logo = document.getElementById('mainAppLogo');
+          if (logo) {
+            logo.addEventListener('click', handleLogoClick);
+          }
+        });
+      })();
+    </script>
+    <main class="main-content" id="main-content" role="main">
+      <!-- Input Section -->
+      <section class="input-section" aria-labelledby="input-section-title">
+        <div class="input-card glass-card" role="form" aria-label="Hunt map input form">
+          <div class="section-header">
+            <h2 id="input-section-title">Enter Google Maps Link <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">      <img src="/icons/Google Maps.gif" alt="Google Maps Logo" style="width: 80px; height: 80px; object-fit: contain;" /></a></h2>
+            <div class="section-line"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="mapsUrl" id="mapsUrlLabel">URL Google Maps / Street View</label>
+            <input
+              type="text"
+              id="mapsUrl"
+              aria-describedby="mapsUrlHelp"
+              placeholder="https://maps.app.goo.gl/example"
+              class="input-field input-focus"
+              required
+            />
+            <div id="mapsUrlHelp" class="sr-only">
+              Enter a valid Google Maps or Street View link to create a hunt map
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="note" id="noteLabel">Notes </label>
+            <textarea
+              id="note"
+              placeholder="Enter notes for the hunt map..."
+              maxlength="500"
+              class="input-field input-focus textarea-field"
+              aria-describedby="noteHelp charCount"
+            ></textarea>
+            <div id="noteHelp" class="sr-only">
+              Enter notes or hints for this hunt location
+            </div>
+            <div class="char-counter">
+              <span class="char-text">Maximum 500 characters</span>
+              <span id="charCount" class="char-count" aria-live="polite">0/500</span>
+            </div>
+          </div>
+
+          <div class="btn-group" role="group" aria-label="Aksi peta hunt">
+            <button 
+              id="createBtn" 
+              class="btn btn-primary hover-lift"
+              aria-describedby="createBtnHelp"
+              type="submit"
+            >
+              <span id="btnText">CREATE</span>
+              <div id="loadingSpinner" class="loading-spinner hidden" aria-hidden="true"></div>
+            </button>
+            <button 
+              id="resetBtn" 
+              class="btn btn-secondary hover-lift"
+              aria-describedby="resetBtnHelp"
+              type="button"
+            >
+              <span>RESET</span>
+            </button>
+          </div>
+          <div id="createBtnHelp" class="sr-only">
+            Click to capture screenshot from the entered Google Maps URL
+          </div>
+          <div id="resetBtnHelp" class="sr-only">
+            Click to clear the form and start over
+          </div>
+        </div>
+      </section>
+
+      <!-- Preview Section -->
+      <section class="preview-section" aria-labelledby="preview-section-title">
+        <div class="preview-card glass-card">
+          <div class="section-header">
+            <h2 id="preview-section-title">
+              Edit Hunt Map
+              <button 
+                id="cameraAccessBtn" 
+                type="button" 
+                title="Akses Kamera"
+                aria-label="Akses Kamera"
+                style="background: none; border: none; padding: 0; cursor: pointer;"
+                onclick="requestCameraAccess()"
+              >
+                <img src="./icons/camera.gif" alt="Camera Logo" style="width: 70px; height: 70px; object-fit: contain; transform: translateY(6px);" />
+              </button>
+            </h2>
+            <!-- Camera Preview Overlay (moved to canvas container below) -->
+            <script>
+              let cameraStream = null;
+
+              function requestCameraAccess() {
+                if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+                  alert('Perangkat tidak mendukung akses kamera.');
+                  return;
+                }
+
+                navigator.mediaDevices
+                  .getUserMedia({ video: { facingMode: 'environment' } })
+                  .then(stream => {
+                    cameraStream = stream;
+                    const video = document.getElementById('cameraPreview');
+                    if (video) {
+                      video.srcObject = stream;
+                    }
+                    const container = document.getElementById('cameraPreviewContainer');
+                    if (container) {
+                      container.style.display = 'block';
+                    }
+                  })
+                  .catch(err => {
+                    alert('Gagal mengakses kamera: ' + err.message);
+                  });
+              }
+
+              function closeCamera() {
+                const container = document.getElementById('cameraPreviewContainer');
+                if (container) container.style.display = 'none';
+
+                const video = document.getElementById('cameraPreview');
+                if (video) {
+                  video.srcObject = null;
+                }
+
+                if (cameraStream) {
+                  cameraStream.getTracks().forEach(track => track.stop());
+                  cameraStream = null;
+                }
+              }
+
+              function capturePhoto() {
+                const video = document.getElementById('cameraPreview');
+                const canvas = document.createElement('canvas');
+                if (!video || !video.videoWidth) {
+                  alert('Kamera belum siap. Coba lagi sebentar.');
+                  return;
+                }
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+
+                // Tampilkan hasil foto ke editor utama
+                if (window.huntMapApp && typeof window.huntMapApp.showPreview === 'function') {
+                  // Set ID sementara agar tombol download/share aktif
+                  window.huntMapApp.currentHuntMapId = 'camera-' + Date.now();
+                  window.huntMapApp.updateActionButtonsState();
+                  window.huntMapApp.showPreview(dataUrl);
+                  window.huntMapApp.updatePreviewStatus('Foto dari kamera siap diedit.');
+                } else {
+                  // Fallback: tempel ke canvas edit bila instance belum ada
+                  const editCanvas = document.getElementById('editCanvas');
+                  if (editCanvas) {
+                    const cctx = editCanvas.getContext('2d');
+                    editCanvas.width = canvas.width;
+                    editCanvas.height = canvas.height;
+                    cctx.clearRect(0, 0, editCanvas.width, editCanvas.height);
+                    cctx.drawImage(canvas, 0, 0);
+                    editCanvas.classList.remove('hidden');
+                    editCanvas.dataset.baseImage = dataUrl;
+                  }
+                }
+
+                // Tutup kamera setelah ambil foto
+                closeCamera();
+              }
+            </script>
+            <div class="section-line"></div>
+          </div>
+          
+          <!-- Canvas Container -->
+          <div class="canvas-container" id="canvasContainer">
+            <!-- Camera Preview Overlay anchored to canvas container -->
+            <div 
+              id="cameraPreviewContainer" 
+              style="display:none; position: absolute; bottom: 16px; right: 16px; z-index: 20; background: rgba(0,0,0,0.85); padding: 10px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); backdrop-filter: blur(4px);"
+              aria-live="polite"
+            >
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px;">
+                <span style="color: #fff; font-size: 14px;">Camera Preview</span>
+                <div style="display:flex; gap:6px;">
+                  <button 
+                    type="button" 
+                    onclick="capturePhoto()"
+                    title="Ambil Foto"
+                    aria-label="Ambil Foto"
+                    style="background: #10b981; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12px;"
+                  >Ambil Foto</button>
+                  <button 
+                    type="button" 
+                    onclick="closeCamera()"
+                    title="Tutup Kamera"
+                    aria-label="Tutup Kamera"
+                    style="background: #ff4d4f; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12px;"
+                  >Tutup</button>
+                </div>
+              </div>
+              <video 
+                id="cameraPreview" 
+                autoplay 
+                playsinline 
+                muted 
+                style="width: clamp(220px, 30vw, 360px); height: auto; background: #000; border-radius: 8px; object-fit: cover; max-height: 40vh;"
+              ></video>
+            </div>
+            <!-- Hidden image for loading -->
+            <img id="previewImg" src="" alt="Hunt Map Screenshot" class="hidden-img">
+
+            <!-- Main Canvas for editing -->
+            <canvas
+              id="editCanvas"
+              width="600"
+              height="970"
+              class="edit-canvas hidden"
+              role="img"
+              aria-label="Canvas untuk edit hunt map"
+              tabindex="0"
+            ></canvas>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" role="status" aria-live="polite">
+              <div class="empty-content">
+                <div class="empty-icon" aria-hidden="true">🗺️</div>
+                <h4 id="previewLabel">No screenshot yet</h4>
+                <p id="previewDescription">Enter a Google Maps link and click "Create Screenshot" to start</p>
+              </div>
+            </div>
+
+            <!-- Action Buttons in Preview -->
+            <div class="preview-action-buttons hidden" id="previewActionButtons">
+              <button
+                id="downloadBtnPreview"
+                class="preview-action-btn preview-download-btn"
+                type="button"
+                title="Download hasil hunt map"
+                aria-label="Download hasil hunt map"
+              >
+                <span class="preview-btn-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                  </svg>
+                </span>
+              </button>
+              <button
+                id="shareBtnPreview"
+                class="preview-action-btn preview-share-btn"
+                type="button"
+                title="Share hunt map"
+                aria-label="Share hunt map"
+              >
+                <span class="preview-btn-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="18" cy="5" r="3"/>
+                    <circle cx="6" cy="12" r="3"/>
+                    <circle cx="18" cy="19" r="3"/>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+          <!-- Edit Tools -->
+          <div class="edit-tools hidden" id="editTools" role="group" aria-label="Tools untuk edit hunt map">
+            <div class="tools-header">
+              <h4>🎯 Add Arrows to Hunt Map</h4>
+              <div class="tools-info">Click and drag to draw directional arrows</div>
+            </div>
+            
+            <div class="tool-categories">
+              <!-- Mode Selection -->
+              <div class="tool-category">
+                <div class="tool-buttons">
+                  <button class="tool-btn mode-btn active" data-mode="draw" title="Mode menggambar panah">
+                    Create
+                  </button>
+                  <button class="tool-btn mode-btn eraser-btn" data-mode="erase" title="Erase mode">
+                    Erase 
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="preview-controls hidden" id="previewControls" role="region" aria-label="Kontrol hasil hunt map">
+            <div class="fab-row" role="toolbar" aria-label="Aksi utama hunt map">
+              <button
+                id="downloadFab"
+                class="fab-button fab-download"
+                type="button"
+                title="Download hasil hunt map (≤1 MB)"
+                aria-label="Download hasil hunt map"
+              >
+                <span class="fab-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                    <path d="M5 20h14v-2H5m14-9h-4V3H9v6H5l7 7 7-7Z" fill="currentColor"/>
+                  </svg>
+                </span>
+                <span class="fab-label">Download</span>
+              </button>
+              <button
+                id="shareFab"
+                class="fab-button fab-share"
+                type="button"
+                title="Share hunt map"
+                aria-label="Share hunt map"
+              >
+                <span class="fab-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a2.5 2.5 0 0 0 0-1.39l7.02-4.05a2.5 2.5 0 1 0-.88-1.47l-7 4.04a2.5 2.5 0 1 0 0 3.9l7.11 4.11a2.5 2.5 0 1 0 2.84-1.84Z" fill="currentColor"/>
+                  </svg>
+                </span>
+                <span class="fab-label">Share</span>
+              </button>
+            </div>
+
+            <div class="share-panel hidden" id="sharePanel" aria-live="polite">
+              <div class="share-panel-header">
+                <h4>Share Hunt Map</h4>
+                <button 
+                  type="button" 
+                  class="share-panel-close" 
+                  id="closeSharePanel"
+                  aria-label="Close share panel"
+                >✕</button>
+              </div>
+              <p class="share-caption-label">Information to be shared</p>
+              <div class="share-caption-box">
+                <textarea 
+                  id="shareMessageField" 
+                  class="share-message" 
+                  readonly 
+                  aria-label="Message to be shared"
+                ></textarea>
+                <button type="button" class="btn-copy" id="copyShareMessage">Copy</button>
+              </div>
+
+              <div class="share-channels">
+                <div class="share-channel-group">
+                  <h5>Share Text</h5>
+                  <div class="share-channel-buttons">
+                    <button type="button" data-share-type="text" data-share-platform="whatsapp" class="share-channel-btn share-channel-wa">WhatsApp</button>
+                    <button type="button" data-share-type="text" data-share-platform="telegram" class="share-channel-btn share-channel-tg">Telegram</button>
+                    <button type="button" data-share-type="text" data-share-platform="facebook" class="share-channel-btn share-channel-fb">Facebook</button>
+                    <button type="button" data-share-type="text" data-share-platform="twitter" class="share-channel-btn share-channel-x">Twitter</button>
+                  </div>
+                </div>
+                <div class="share-channel-group">
+                  <h5>Share Image</h5>
+                  <div class="share-channel-buttons">
+                    <button type="button" data-share-type="image" data-share-platform="whatsapp" class="share-channel-btn share-channel-wa">WhatsApp</button>
+                    <button type="button" data-share-type="image" data-share-platform="telegram" class="share-channel-btn share-channel-tg">Telegram</button>
+                    <button type="button" data-share-type="image" data-share-platform="instagram" class="share-channel-btn share-channel-ig">Instagram</button>
+                    <button type="button" data-share-type="image" data-share-platform="facebook" class="share-channel-btn share-channel-fb">Facebook</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="preview-status" id="previewStatus" role="status" aria-live="polite">
+            Ready to create screenshot
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div 
+      class="loading-overlay hidden" 
+      id="loadingOverlay" 
+      role="dialog" 
+      aria-modal="true" 
+      aria-labelledby="loadingTitle"
+      aria-live="polite" 
+      aria-atomic="true"
+    >
+      <div class="loading-content glass-card">
+        <div class="loading-spinner large" aria-label="Processing"></div>
+        <p id="loadingTitle">Capturing screenshot...</p>
+      </div>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button 
+      id="scrollToTop" 
+      class="scroll-to-top" 
+      title="Back to top"
+      aria-label="Back to top of page"
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/>
+      </svg>
+    </button>
+    </div>
+
+    <script src="/js/install-prompt.js"></script>
+    <script src="/js/app.js?v=13"></script>
+</body>
+</html>

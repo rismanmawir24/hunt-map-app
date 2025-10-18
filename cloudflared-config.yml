@@ -1,0 +1,9 @@
+tunnel: 656f9ed3-133e-46b3-8ac9-476110db20f4
+credentials-file: C:\Users\advan\.cloudflared\656f9ed3-133e-46b3-8ac9-476110db20f4.json
+
+ingress:
+  - hostname: qr-drive.uk
+    service: http://localhost:8947
+  - hostname: "*.qr-drive.uk"
+    service: http://localhost:8947
+  - service: http_status:404

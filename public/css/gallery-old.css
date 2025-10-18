@@ -1,0 +1,76 @@
+/* Gallery page specific styles */
+
+.grid-loading {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+.grid-loading-icon {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.grid-empty-icon {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+
+.is-hidden { display: none; }
+
+.link-accent { color: #0ea5a4; }
+.link-accent:hover { color: #0d9488; }
+
+.grid-error {
+  text-align: center;
+  padding: 40px;
+  color: #e74c3c;
+}
+
+.gallery-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  cursor: pointer;
+}
+
+.gallery-modal-image {
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.gallery-modal-info {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 15px 20px;
+  border-radius: 10px;
+  text-align: center;
+  max-width: 500px;
+}
+
+.gallery-modal-title {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.gallery-modal-meta {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.pointer { cursor: pointer; }
+

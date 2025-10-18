@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hunt Map Debug Panel</title>
+  <link rel="stylesheet" href="/css/global-fonts.css" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#f6f7f9; margin:0; }
+    .wrap { max-width: 960px; margin: 32px auto; padding: 0 16px; }
+    h1 { margin: 0 0 16px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .k { color:#6b7280; }
+    .ok { color:#16a34a; font-weight:600; }
+    .warn { color:#d97706; font-weight:600; }
+    .err { color:#dc2626; font-weight:600; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px; }
+    pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; overflow:auto; }
+    .btn { border:1px solid #0ea5a4; color:#0ea5a4; background:#fff; border-radius:8px; padding:8px 12px; cursor:pointer; }
+    .btn.primary { background:#0ea5a4; color:#fff; }
+    .flex { display:flex; gap:8px; align-items:center; }
+    .mb8 { margin-bottom:8px; }
+    .mb16 { margin-bottom:16px; }
+    .muted { color:#6b7280; }
+    .hint { background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:8px 12px; border-radius:8px; }
+  </style>
+  <script>
+    async function probe() {
+      const out = document.getElementById('out');
+      out.textContent = 'Memeriksa...';
+      const results = { ping:null, status:null, debug:null };
+      try { results.ping = await (await fetch('/ping')).json(); } catch(e) { results.ping = { ok:false, error: e.message }; }
+      try { results.status = await (await fetch('/status')).json(); } catch(e) { results.status = { ok:false, error: e.message }; }
+      try { results.debug = await (await fetch('/debug/info')).json(); } catch(e) { results.debug = { ok:false, error: e.message }; }
+
+      const lines = [];
+      if (results.ping && results.ping.ok) lines.push('Ping: OK at ' + results.ping.timestamp); else lines.push('Ping: FAILED');
+
+      if (results.debug && results.debug.ok) {
+        const d = results.debug;
+        lines.push('Node: ' + d.node + ' | PID: ' + d.pid);
+        lines.push('cwd: ' + d.cwd);
+        lines.push('PORT: ' + (d.env?.PORT || '(default 8947)'));
+        lines.push('PUPPETEER_EXECUTABLE_PATH: ' + (d.env?.PUPPETEER_EXECUTABLE_PATH || '(not set)'));
+        lines.push('Resolved Executable: ' + (d.puppeteer?.resolvedExecutablePath || '(none)'));
+        lines.push('Cache Dir: ' + (d.puppeteer?.cacheDir || '(none)') + ' ' + JSON.stringify(d.puppeteer?.cacheStats || {}));
+        const exists = (d.puppeteer?.candidates || []).filter(c => c.exists).map(c => c.path);
+        lines.push('Detected browsers: ' + (exists.length ? exists.join(' | ') : '(none found)'));
+      } else {
+        lines.push('Debug info: FAILED');
+      }
+
+      out.textContent = lines.join('\n');
+    }
+
+    async function testScreenshot() {
+      const url = document.getElementById('mapsUrl').value.trim();
+      const respPre = document.getElementById('resp');
+      respPre.textContent = 'Testing /api/screenshot...';
+      try {
+        const r = await fetch('/api/screenshot', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url }) });
+        const j = await r.json();
+        respPre.textContent = 'HTTP ' + r.status + '\n' + JSON.stringify(j, null, 2);
+      } catch (e) {
+        respPre.textContent = 'Request failed: ' + e.message;
+      }
+    }
+  </script>
+  </head>
+<body onload="probe()">
+  <div class="wrap">
+    <h1>🧪 Hunt Map Debug Panel</h1>
+
+    <div class="card">
+      <div class="mb8"><strong>Status</strong></div>
+      <pre id="out">Memeriksa...</pre>
+    </div>
+
+    <div class="card">
+      <div class="mb8"><strong>Quick Fixes (Puppeteer)</strong></div>
+      <div class="hint mb8">Jika "Resolved Executable" kosong: set env ke Edge/Chrome ATAU install Chromium terkelola.</div>
+      <pre>PowerShell (sementara sesi ini):
+$env:PUPPETEER_EXECUTABLE_PATH = 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
+# atau Chrome
+$env:PUPPETEER_EXECUTABLE_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+
+# Download Chromium yang dikelola Puppeteer di folder proyek:
+$env:PUPPETEER_CACHE_DIR = "$PWD\\.cache\\puppeteer"
+npm run puppeteer:install
+node server.js</pre>
+      <div class="muted">Untuk Windows Service: set env var sistem atau jalankan ulang installer service agar env diekspor ke service.</div>
+    </div>
+
+    <div class="card">
+      <div class="mb8"><strong>Uji /api/screenshot</strong></div>
+      <div class="flex mb8">
+        <input id="mapsUrl" style="flex:1; padding:8px; border:1px solid #e5e7eb; border-radius:8px" placeholder="https://maps.app.goo.gl/... atau https://www.google.com/maps/..." />
+        <button class="btn primary" onclick="testScreenshot()">Test</button>
+      </div>
+      <pre id="resp">Belum ada hasil.</pre>
+    </div>
+
+    <div class="card">
+      <div class="mb8"><strong>Catatan</strong></div>
+      <ul class="muted">
+        <li>Service berjalan sebagai LocalSystem bisa mengarah ke cache di C:\\Windows\\System32\\config\\systemprofile. Kami sudah mengarahkan PUPPETEER_CACHE_DIR ke .cache\\puppeteer.</li>
+        <li>Direkomendasikan gunakan Edge/Chrome yang terinstall via PUPPETEER_EXECUTABLE_PATH untuk keandalan.</li>
+      </ul>
+    </div>
+
+  </div>
+</body>
+</html>
+

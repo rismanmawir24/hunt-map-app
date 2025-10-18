@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Galery Backups - Hunt Map</title>
+  <link rel="stylesheet" href="/css/global-fonts.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=17" />
+  <link rel="stylesheet" href="/css/gallery.css" />
+  <style>
+    .gallery-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .gallery-header h2 {
+      color: #2c3e50;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    
+    .gallery-header p {
+      color: #666;
+      font-size: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    
+    .gallery-stats {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 10px;
+      background: #e3f2fd;
+      border-radius: 8px;
+      color: #1976d2;
+      font-weight: 600;
+    }
+    
+    .empty-gallery {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+    }
+    
+    .empty-gallery h3 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: #999;
+    }
+    
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      padding: 8px 16px;
+      background: #0ea5a4;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .back-link:hover {
+      background: #0d9488;
+      transform: translateY(-1px);
+    }
+    
+    .cardLarge .timestamp {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .cardLarge .source-info {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(59, 130, 246, 0.8);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back-link">← Kembali ke Generator</a>
+    
+    <div class="gallery-header">
+      <h2>Galery Backup Hunt Maps</h2>
+      <p>Koleksi gambar hunt map yang telah dibuat dalam 7 hari terakhir. Halaman ini hanya dapat diakses secara manual via URL <code>/galery</code> dan tidak memiliki link dari halaman utama.</p>
+    </div>
+    
+    <div id="galleryStats" class="gallery-stats">
+      Loading statistics...
+    </div>
+
+    <div id="grid" class="grid">
+      <div class="grid-loading">
+        <div class="grid-loading-icon">⏳</div>
+        <div>Loading gallery...</div>
+      </div>
+    </div>
+    
+    <div id="emptyGallery" class="empty-gallery is-hidden">
+      <div class="grid-empty-icon">📭</div>
+      <h3>Belum Ada Backup</h3>
+      <p>Belum ada gambar hunt map yang tersimpan. Mulai buat peta pertama Anda di <a href="/" class="link-accent">halaman utama</a>.</p>
+    </div>
+  </div>
+
+  <script>
+    async function loadGallery() {
+      try {
+        const r = await fetch('/api/backups');
+        const j = await r.json();
+        const grid = document.getElementById('grid');
+        const stats = document.getElementById('galleryStats');
+        const emptyGallery = document.getElementById('emptyGallery');
+        
+        // Update stats
+        stats.textContent = `Total: ${j.items.length} gambar tersimpan dalam 7 hari terakhir`;
+        
+        if (j.items.length === 0) {
+          grid.style.display = 'none';
+          emptyGallery.style.display = 'block';
+          return;
+        }
+        
+        grid.innerHTML = '';
+        emptyGallery.style.display = 'none';
+        
+        for (const it of j.items) {
+          const el = document.createElement('div');
+          el.className = 'cardLarge';
+          
+          // Format date
+          const date = new Date(it.createdAt);
+          const timeStr = date.toLocaleDateString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          }) + ' ' + date.toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+          
+          // Extract domain from source URL
+          let sourceDomain = '';
+          if (it.sourceUrl || it.url) {
+            try {
+              const url = new URL(it.sourceUrl || it.url);
+              sourceDomain = url.hostname.replace('www.', '');
+            } catch (e) {
+              sourceDomain = 'maps';
+            }
+          }
+          
+          el.innerHTML = `
+            <img src="/storage/database/${it.filename}" alt="Hunt Map" loading="lazy" />
+            <div class="timestamp">${timeStr}</div>
+            ${sourceDomain ? `<div class="source-info">📍 ${sourceDomain}</div>` : ''}
+            <div class="noteBox">
+              <h3>NOTED</h3>
+              <p>${escapeHtml(it.locationLabel || 'Catatan tidak tersedia')}</p>
+            </div>
+          `;
+          
+          // Add click handler for full view
+          el.addEventListener('click', () => {
+            openImageModal(it);
+          });
+          
+          el.classList.add('pointer');
+          grid.appendChild(el);
+        }
+      } catch (error) {
+        console.error('Failed to load gallery:', error);
+        document.getElementById('grid').innerHTML = `
+          <div class="grid-error">
+            <div class="grid-loading-icon">❌</div>
+            <div>Gagal memuat galeri: ${error.message}</div>
+          </div>
+        `;
+      }
+    }
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    function openImageModal(item) {
+      // Create modal for full image view
+      const modal = document.createElement('div');
+      modal.className = 'gallery-modal';
+      
+      const img = document.createElement('img');
+      img.src = `/storage/database/${item.filename}`;
+      img.className = 'gallery-modal-image';
+      
+      const info = document.createElement('div');
+      info.className = 'gallery-modal-info';
+      info.innerHTML = `
+        <div class="gallery-modal-title">${escapeHtml(item.locationLabel || 'Hunt Map')}</div>
+        <div class="gallery-modal-meta">
+          ${new Date(item.createdAt).toLocaleString('id-ID')}
+          ${item.sourceUrl ? '<br>📍 ' + escapeHtml(item.sourceUrl.substring(0, 60) + '...') : ''}
+        </div>
+      `;
+      
+      modal.appendChild(img);
+      modal.appendChild(info);
+      document.body.appendChild(modal);
+      
+      // Close on click
+      modal.addEventListener('click', () => {
+        modal.remove();
+      });
+      
+      // Close on Escape key
+      const handleEscape = (e) => {
+        if (e.key === 'Escape') {
+          modal.remove();
+          document.removeEventListener('keydown', handleEscape);
+        }
+      };
+      document.addEventListener('keydown', handleEscape);
+    }
+    
+    // Load gallery on page load
+    loadGallery();
+    
+    // Refresh every 30 seconds to show new uploads
+    setInterval(loadGallery, 30000);
+  </script>
+</body>
+</html>

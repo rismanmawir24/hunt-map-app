@@ -1,0 +1,32 @@
+{
+  "name": "hunt-map-app",
+  "version": "1.0.0",
+  "description": "Simple web app to screenshot Google Maps, add arrows and notes, export JPG and keep backups 7 days",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "puppeteer:install": "npx puppeteer browsers install chrome"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "canvas": "^3.2.0",
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "node-cron": "^3.0.2",
+    "node-fetch": "^2.7.0",
+    "node-windows": "^1.0.0-beta.8",
+    "puppeteer": "^24.24.0",
+    "uuid": "^9.0.0"
+  },
+  "keywords": [
+    "maps",
+    "screenshot",
+    "arrows",
+    "hunt",
+    "navigation"
+  ],
+  "author": "",
+  "license": "ISC"
+}
